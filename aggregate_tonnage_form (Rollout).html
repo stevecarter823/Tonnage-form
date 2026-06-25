@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aggregate Tonnage Record</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f2;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    color: #1a1a1a;
+  }
+
+  .form-wrap { max-width: 660px; margin: 0 auto; }
+
+  .form-header {
+    background: #fff;
+    border-radius: 10px;
+    border-top: 7px solid #1D9E75;
+    padding: 1.5rem 1.75rem 1.25rem;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .form-header h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 5px; }
+  .form-header p { font-size: 14px; color: #666; line-height: 1.5; }
+  .form-header .sheet-link { font-size: 13px; margin-top: 8px; }
+  .form-header .sheet-link a { color: #1D9E75; text-decoration: none; font-weight: 500; }
+  .form-header .sheet-link a:hover { text-decoration: underline; }
+
+  .form-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0F6E56;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #222;
+    margin-bottom: 6px;
+  }
+  label.field-label .req { color: #c0392b; margin-left: 2px; }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #111;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus {
+    border-color: #1D9E75;
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Chip selects */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 13px;
+    border-radius: 99px;
+    border: 1.5px solid #d1d5db;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .chip:hover { border-color: #1D9E75; color: #0F6E56; }
+  .chip input { display: none; }
+  .chip.active { background: #e6f7f1; border-color: #1D9E75; color: #085041; font-weight: 600; }
+
+  /* Materials table */
+  .mat-header {
+    display: grid;
+    grid-template-columns: 1fr 130px 36px;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  .mat-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 36px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .mat-row input { margin-bottom: 0; }
+  .remove-btn {
+    background: none; border: none; cursor: pointer;
+    color: #aaa; font-size: 20px; line-height: 1;
+    padding: 0; display: flex; align-items: center; justify-content: center;
+    height: 38px; border-radius: 50%; transition: color 0.12s, background 0.12s;
+  }
+  .remove-btn:hover { color: #c0392b; background: #fdecea; }
+
+  .add-mat-btn {
+    width: 100%; padding: 8px; background: none;
+    border: 1.5px dashed #1D9E75; border-radius: 7px;
+    color: #1D9E75; font-size: 13px; font-family: inherit;
+    cursor: pointer; margin-top: 6px; transition: background 0.12s;
+  }
+  .add-mat-btn:hover { background: #e6f7f1; }
+
+  .divider { height: 1px; background: #f0f0f0; margin: 14px 0; }
+
+  .total-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; background: #e6f7f1; border-radius: 7px;
+    margin-top: 10px;
+  }
+  .total-row span:first-child { font-size: 14px; font-weight: 600; color: #085041; }
+  .total-row span:last-child { font-size: 20px; font-weight: 700; color: #1D9E75; }
+
+  /* Error states */
+  .error-msg { font-size: 12px; color: #c0392b; margin-top: 4px; display: none; }
+  .has-error input, .has-error textarea { border-color: #c0392b !important; }
+  .has-error .error-msg { display: block; }
+  .chip-error { font-size: 12px; color: #c0392b; margin-top: 6px; display: none; }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%; padding: 13px;
+    background: #1D9E75; color: #fff;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .submit-btn:hover { background: #0F6E56; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: #9dc8ba; cursor: not-allowed; }
+
+  /* Status messages */
+  .status { display: none; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-top: 12px; }
+  .status.success { background: #e6f7f1; color: #085041; border: 1px solid #1D9E75; display: block; }
+  .status.error-status { background: #fdecea; color: #7b1d1d; border: 1px solid #e57373; display: block; }
+
+  /* Success screen */
+  .success-screen {
+    display: none; text-align: center;
+    background: #fff; border-radius: 10px;
+    padding: 3rem 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .success-screen .tick { font-size: 52px; margin-bottom: 16px; }
+  .success-screen h2 { font-size: 20px; font-weight: 600; color: #085041; margin-bottom: 8px; }
+  .success-screen p { font-size: 14px; color: #555; line-height: 1.6; }
+  .success-screen .sheet-btn {
+    display: inline-block; margin-top: 16px; padding: 10px 22px;
+    background: #1D9E75; color: #fff; text-decoration: none;
+    border-radius: 7px; font-size: 14px; font-weight: 600;
+  }
+  .new-record-btn {
+    margin-top: 12px; display: inline-block; padding: 9px 20px;
+    background: none; border: 1.5px solid #1D9E75; color: #1D9E75;
+    border-radius: 7px; font-size: 14px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+
+  @media (max-width: 500px) {
+    .row-2 { grid-template-columns: 1fr; }
+    .mat-header, .mat-row { grid-template-columns: 1fr 100px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="form-wrap">
+
+  <div class="form-header">
+    <h1>Aggregate Tonnage Record</h1>
+    <p>Complete at the end of each operation. All fields marked <span style="color:#c0392b">*</span> are required.</p>
+    <p class="sheet-link">📊 Results log to: <a href="https://docs.google.com/spreadsheets/d/150PFtNeQMDhGh_I69HbkXXjKHZ3Uw2qfZbE-a2o-ghA/edit" target="_blank">Aggregate Tonnage Records (Google Sheet)</a></p>
+  </div>
+
+  <div id="formBody">
+
+    <!-- Operation Details -->
+    <div class="form-card">
+      <div class="section-label">Operation details</div>
+      <div class="row-2">
+        <div class="field" id="wrap-date">
+          <label class="field-label">Date <span class="req">*</span></label>
+          <input type="date" id="op-date" />
+          <div class="error-msg">Please select a date</div>
+        </div>
+        <div class="field" id="wrap-operator">
+          <label class="field-label">Operator / driver name <span class="req">*</span></label>
+          <input type="text" id="op-operator" placeholder="Full name" />
+          <div class="error-msg">Please enter a name</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label" style="margin-top:4px">Operation times</div>
+      <div class="row-2">
+        <div class="field" id="wrap-start-time">
+          <label class="field-label">Start time <span class="req">*</span></label>
+          <input type="time" id="op-start-time" oninput="calcDurations()" />
+          <div class="error-msg">Please enter a start time</div>
+        </div>
+        <div class="field" id="wrap-finish-time">
+          <label class="field-label">Finish time <span class="req">*</span></label>
+          <input type="time" id="op-finish-time" oninput="calcDurations()" />
+          <div class="error-msg">Please enter a finish time</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label" style="margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+        <span>Delay times <span style="font-weight:400; text-transform:none; font-size:12px; color:#aaa;">(optional)</span></span>
+        <button type="button" onclick="addDelay()" style="font-size:12px; color:#1D9E75; background:none; border:1px solid #1D9E75; border-radius:6px; padding:4px 10px; cursor:pointer; font-family:inherit;">+ Add delay</button>
+      </div>
+      <div id="delay-rows"></div>
+
+      <!-- Calculated summary -->
+      <div id="duration-summary" style="display:none; margin-top:10px; background:#f0f9f5; border-radius:8px; padding:12px 14px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center;">
+          <div>
+            <div style="font-size:11px; color:#888; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:3px;">Total time</div>
+            <div style="font-size:18px; font-weight:700; color:#1D9E75;" id="dur-total">—</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:#888; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:3px;">Delay time</div>
+            <div style="font-size:18px; font-weight:700; color:#e67e22;" id="dur-delay">—</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:#888; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:3px;">Working time</div>
+            <div style="font-size:18px; font-weight:700; color:#085041;" id="dur-working">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Equipment -->
+    <div class="form-card">
+      <div class="section-label">Equipment</div>
+
+      <!-- Excavator -->
+      <div class="field">
+        <label class="field-label">Excavator <span class="req">*</span></label>
+        <div class="chip-group" id="exc-chips">
+          <label class="chip"><input type="checkbox" name="excavator" value="21t"> 21t</label>
+          <label class="chip"><input type="checkbox" name="excavator" value="15t"> 15t</label>
+          <label class="chip"><input type="checkbox" name="excavator" value="3t"> 3t</label>
+          <label class="chip"><input type="checkbox" name="excavator" value="Other"> Other</label>
+          <label class="chip"><input type="checkbox" name="excavator" value="Hired"> Hired</label>
+        </div>
+        <div class="chip-error" id="err-excavator">Please select an excavator</div>
+        <input type="text" id="exc-other-input" placeholder="Specify excavator" style="display:none; margin-top:8px; max-width:220px" />
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Screener -->
+      <div class="field">
+        <label class="field-label">Screener <span class="req">*</span></label>
+        <div class="chip-group" id="screener-chips">
+          <label class="chip"><input type="radio" name="screener" value="Warrior Screener"> Warrior Screener</label>
+          <label class="chip"><input type="radio" name="screener" value="Powertrak"> Powertrak</label>
+          <label class="chip"><input type="radio" name="screener" value="None"> None</label>
+        </div>
+        <div class="chip-error" id="err-screener">Please select a screener</div>
+      </div>
+
+      <!-- Screen sizes -->
+      <div class="field" style="margin-top:12px" id="screen-sizes-field">
+        <label class="field-label" id="screen-sizes-label">Screen sizes used <span class="req" id="screen-req">*</span></label>
+        <p style="font-size:13px; color:#888; margin-bottom:8px">Select all that apply</p>
+        <div class="chip-group" id="screen-chips">
+          <label class="chip"><input type="checkbox" name="screen" value="65mm"> 65mm</label>
+          <label class="chip"><input type="checkbox" name="screen" value="50mm"> 50mm</label>
+          <label class="chip"><input type="checkbox" name="screen" value="28mm"> 28mm</label>
+          <label class="chip"><input type="checkbox" name="screen" value="24mm"> 24mm</label>
+          <label class="chip"><input type="checkbox" name="screen" value="20mm"> 20mm</label>
+          <label class="chip"><input type="checkbox" name="screen" value="8mm"> 8mm</label>
+        </div>
+        <div class="chip-error" id="err-screens">Please select at least one screen size</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Crusher -->
+      <div class="field">
+        <label class="field-label">Crusher</label>
+        <div class="chip-group" id="crusher-chips">
+          <label class="chip"><input type="radio" name="crusher" value="Rubble Master"> Rubble Master</label>
+          <label class="chip"><input type="radio" name="crusher" value="None"> None</label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Aggregate Tonnages -->
+    <div class="form-card">
+      <div class="section-label">Aggregate tonnages</div>
+      <p style="font-size:13px; color:#888; margin-bottom:14px">Select up to 3 materials and enter tonnages. Use "+ Add material" for more.</p>
+
+      <div class="mat-header">
+        <span>Material</span><span>Tonnes</span><span></span>
+      </div>
+      <div id="material-fields"></div>
+
+      <button type="button" class="add-mat-btn" onclick="addMaterial('aggregate')">+ Add material</button>
+
+      <div class="total-row" style="margin-top:14px">
+        <span>Total tonnage</span>
+        <span id="total-display">0.00 t</span>
+      </div>
+    </div>
+
+    <!-- Batching Tonnages -->
+    <div class="form-card">
+      <div class="section-label">Batching tonnages</div>
+      <p style="font-size:13px; color:#888; margin-bottom:14px">Record any batching materials used during this operation.</p>
+
+      <div class="mat-header" style="grid-template-columns:1fr 1fr 100px 36px;">
+        <span>Material</span><span>Job No.</span><span>Tonnes</span><span></span>
+      </div>
+      <div id="batching-fields"></div>
+
+      <button type="button" class="add-mat-btn" onclick="addMaterial('batching')">+ Add batching material</button>
+
+      <div class="total-row" style="margin-top:14px">
+        <span>Total batching tonnage</span>
+        <span id="batching-total-display">0.00 t</span>
+      </div>
+    </div>
+
+    <!-- Rejected Tonnages -->
+    <div class="form-card">
+      <div class="section-label">Rejected material tonnages</div>
+      <p style="font-size:13px; color:#888; margin-bottom:14px">Enter approximate tonnage of rejected materials for this operation.</p>
+
+      <div class="field">
+        <label class="field-label">Approximate rejected tonnage (t)</label>
+        <input type="number" id="rejected-tonnage" min="0" step="0.01" placeholder="0.00"
+          oninput="updateRejectedDisplay()" style="max-width:200px;" />
+      </div>
+
+      <div class="total-row" style="margin-top:14px; background:#fdecea;">
+        <span style="color:#7b1d1d;">Total rejected tonnage</span>
+        <span id="rejected-total-display" style="color:#c0392b;">0.00 t</span>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="form-card">
+      <div class="field">
+        <label class="field-label">Notes / comments</label>
+        <textarea id="op-notes" placeholder="Any additional notes about this operation…"></textarea>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="form-card">
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit record</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+  </div><!-- /formBody -->
+
+  <!-- Success screen -->
+  <div class="success-screen" id="successScreen">
+    <div class="tick">✅</div>
+    <h2>Record submitted</h2>
+    <p>Tonnage record saved to your Google Sheet.</p>
+    <br>
+    <a class="sheet-btn" href="https://docs.google.com/spreadsheets/d/150PFtNeQMDhGh_I69HbkXXjKHZ3Uw2qfZbE-a2o-ghA/edit" target="_blank">Open Google Sheet</a>
+    <br>
+    <button class="new-record-btn" onclick="resetForm()">Submit another record</button>
+  </div>
+
+</div><!-- /form-wrap -->
+
+<script>
+  /* ── CONFIG ─────────────────────────────────────────────── */
+  const SHEET_ID = '150PFtNeQMDhGh_I69HbkXXjKHZ3Uw2qfZbE-a2o-ghA';
+  const SHEET_NAME = 'Sheet1';
+  /* ─────────────────────────────────────────────────────────
+     To enable writing to Google Sheets this form uses the
+     Google Sheets API with OAuth 2.0. Paste a valid OAuth
+     access token below, OR use the Apps Script web app method
+     described in the README comment at the bottom of this file.
+  ───────────────────────────────────────────────────────── */
+  const OAUTH_TOKEN = ''; // paste token here, or use Apps Script URL below
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxk1SB-yujjGvIFtiBOia4pOdkaoPmGVl4Ue3GVN7T076eurQRq3WL9Rl-MwioMx6fnQQ/exec'; // see instructions at bottom of file
+
+  /* ── MATERIAL LISTS ─────────────────────────────────────── */
+  const AGG_MATERIALS = [
+    '6F5',
+    'Type 1',
+    'Type 3',
+    '100-28mm Aggregate',
+    '28-8mm Free Drain',
+    '20mm RAP',
+    '6mm RAP',
+    'Concrete Fines',
+    '50mm Graded Soil',
+    '20mm Graded Soil',
+    'Hardcore',
+    'Other'
+  ];
+
+  const REJECTED_MATERIALS = [
+    '6F5',
+    'Type 1',
+    'Type 3',
+    '100-28mm Aggregate',
+    '28-8mm Free Drain',
+    '20mm RAP',
+    '6mm RAP',
+    'Concrete Fines',
+    '50mm Graded Soil',
+    '20mm Graded Soil',
+    'HBM 20mm Non Tar',
+    'Trackform 40mm Tar',
+    'Trackform 40mm Non Tar',
+    'Trackform 20mm Tar',
+    'Trackform 20mm Non Tar',
+    'Ecosub 40mm',
+    '948 Cold Lay Asphalt',
+    'Cement Bound Soil',
+    'Other'
+  ];
+
+  const BATCH_MATERIALS = [
+    'HBM 20mm Non Tar',
+    'Trackform 40mm Tar',
+    'Trackform 40mm Non Tar',
+    'Trackform 20mm Tar',
+    'Trackform 20mm Non Tar',
+    'Ecosub 40mm',
+    '948 Cold Lay Asphalt',
+    'Cement Bound Soil',
+    'Other'
+  ];
+
+  let matCount = 0;
+  let aggMaterials = [];
+  let batchMaterials = [];
+  let rejectedMaterials = [];
+
+  function addMaterial(type, name = '') {
+    matCount++;
+    const id = 'mat' + matCount;
+    if (type === 'batching') {
+      batchMaterials.push({ id, name });
+      renderMaterialList('batching-fields', batchMaterials, BATCH_MATERIALS, 'batching');
+    } else {
+      aggMaterials.push({ id, name });
+      renderMaterialList('material-fields', aggMaterials, AGG_MATERIALS, 'aggregate');
+    }
+    calcTotal();
+  }
+
+  function removeMaterial(id, type) {
+    if (type === 'batching') {
+      batchMaterials = batchMaterials.filter(m => m.id !== id);
+      renderMaterialList('batching-fields', batchMaterials, BATCH_MATERIALS, 'batching');
+    } else {
+      aggMaterials = aggMaterials.filter(m => m.id !== id);
+      renderMaterialList('material-fields', aggMaterials, AGG_MATERIALS, 'aggregate');
+    }
+    calcTotal();
+  }
+
+  function buildOptions(list, selected) {
+    return list.map(o =>
+      `<option value="${escHtml(o)}" ${selected === o ? 'selected' : ''}>${escHtml(o)}</option>`
+    ).join('');
+  }
+
+  function renderMaterialList(containerId, list, options, type) {
+    const c = document.getElementById(containerId);
+    c.innerHTML = '';
+    const isBatch = type === 'batching';
+    list.forEach((mat, i) => {
+      const row = document.createElement('div');
+      row.className = 'mat-row';
+      if (isBatch) row.style.gridTemplateColumns = '1fr 1fr 100px 36px';
+      const isOther = mat.name === 'Other' || (mat.name && !options.includes(mat.name));
+      const selVal = isOther && mat.name !== 'Other' ? 'Other' : mat.name;
+      row.innerHTML = `
+        <div>
+          <select onchange="onMatSelect(this, '${mat.id}', '${type}')" style="width:100%; padding:8px 10px; border:1.5px solid #d1d5db; border-radius:7px; font-size:14px; font-family:inherit; color:#111; background:#fff; outline:none;">
+            <option value="">Select material…</option>
+            ${buildOptions(options, selVal)}
+          </select>
+          <input type="text" id="other-${mat.id}" placeholder="Specify material"
+            value="${isOther && mat.name !== 'Other' ? escHtml(mat.name) : ''}"
+            oninput="onOtherInput(this, '${mat.id}', '${type}')"
+            style="display:${isOther ? 'block' : 'none'}; margin-top:6px; width:100%; padding:8px 10px; border:1.5px solid #d1d5db; border-radius:7px; font-size:14px; font-family:inherit; color:#111; background:#fff; outline:none;" />
+        </div>
+        ${isBatch ? `<input type="text" id="job-${mat.id}" placeholder="Job no." value="${escHtml(mat.jobNo||'')}"
+          oninput="onJobNoInput(this,'${mat.id}')"
+          style="padding:8px 10px; border:1.5px solid #d1d5db; border-radius:7px; font-size:14px; font-family:inherit; color:#111; background:#fff; outline:none;" />` : ''}
+        <input type="number" min="0" step="0.01" placeholder="0.00" id="t-${mat.id}"
+          value="${mat.tonnes || ''}"
+          oninput="onTonnesInput(this, '${mat.id}', '${type}')"
+          style="padding:8px 10px; border:1.5px solid #d1d5db; border-radius:7px; font-size:14px; font-family:inherit; color:#111; background:#fff; outline:none;" />
+        <button class="remove-btn" onclick="removeMaterial('${mat.id}','${type}')" title="Remove" type="button">×</button>
+      `;
+      c.appendChild(row);
+    });
+  }
+
+  function onMatSelect(sel, id, type) {
+    const list = type === 'batching' ? batchMaterials : aggMaterials;
+    const mat = list.find(m => m.id === id);
+    if (mat) mat.name = sel.value;
+    const otherInput = document.getElementById('other-' + id);
+    if (otherInput) {
+      otherInput.style.display = sel.value === 'Other' ? 'block' : 'none';
+      if (sel.value !== 'Other') { otherInput.value = ''; if (mat) mat.name = sel.value; }
+    }
+  }
+
+  function onOtherInput(inp, id, type) {
+    const list = type === 'batching' ? batchMaterials : aggMaterials;
+    const mat = list.find(m => m.id === id);
+    if (mat) mat.name = inp.value;
+  }
+
+  function onJobNoInput(inp, id) {
+    const mat = batchMaterials.find(m => m.id === id);
+    if (mat) mat.jobNo = inp.value;
+  }
+
+  function onTonnesInput(inp, id, type) {
+    const list = type === 'batching' ? batchMaterials : aggMaterials;
+    const mat = list.find(m => m.id === id);
+    if (mat) mat.tonnes = inp.value;
+    calcTotal();
+  }
+
+  function updateRejectedDisplay() {
+    const val = parseFloat(document.getElementById('rejected-tonnage').value) || 0;
+    document.getElementById('rejected-total-display').textContent = val.toFixed(2) + ' t';
+  }
+
+  function calcTotal() {
+    let aggTotal = 0, batchTotal = 0;
+    aggMaterials.forEach(m => {
+      const el = document.getElementById('t-' + m.id);
+      if (el && el.value) aggTotal += parseFloat(el.value) || 0;
+    });
+    batchMaterials.forEach(m => {
+      const el = document.getElementById('t-' + m.id);
+      if (el && el.value) batchTotal += parseFloat(el.value) || 0;
+    });
+    document.getElementById('total-display').textContent = aggTotal.toFixed(2) + ' t';
+    document.getElementById('batching-total-display').textContent = batchTotal.toFixed(2) + ' t';
+    return aggTotal + batchTotal;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── TIME CALCULATIONS ─────────────────────────────────── */
+  function timeToMins(val) {
+    if (!val) return null;
+    const [h, m] = val.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minsToHHMM(mins) {
+    if (mins < 0) mins = 0;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  }
+
+  /* ── DELAY ROWS ─────────────────────────────────────────── */
+  let delayCount = 0;
+  let delays = [];
+
+  const DELAY_REASONS = ['Refuel','Mechanical Breakdown','Production Delay','Setup','Break','Other'];
+
+  function addDelay() {
+    delayCount++;
+    const id = 'delay' + delayCount;
+    delays.push({ id, start: '', finish: '', reason: '' });
+    renderDelays();
+  }
+
+  function removeDelay(id) {
+    delays = delays.filter(d => d.id !== id);
+    renderDelays();
+    calcDurations();
+  }
+
+  function renderDelays() {
+    const c = document.getElementById('delay-rows');
+    c.innerHTML = '';
+    delays.forEach((d, i) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'background:#f9f9f9; border:1px solid #e8e8e8; border-radius:8px; padding:10px 12px; margin-bottom:8px;';
+      const reasonOpts = DELAY_REASONS.map(r =>
+        `<option value="${r}" ${d.reason===r?'selected':''}>${r}</option>`).join('');
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.04em;">Delay ${i+1}</span>
+          <button type="button" onclick="removeDelay('${d.id}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:18px;line-height:1;padding:0;" title="Remove">×</button>
+        </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div>
+            <label style="font-size:13px;color:#666;display:block;margin-bottom:4px;">Start</label>
+            <input type="time" value="${d.start}" oninput="delays[${i}].start=this.value; calcDurations();"
+              style="width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:14px;font-family:inherit;" />
+          </div>
+          <div>
+            <label style="font-size:13px;color:#666;display:block;margin-bottom:4px;">Finish</label>
+            <input type="time" value="${d.finish}" oninput="delays[${i}].finish=this.value; calcDurations();"
+              style="width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:14px;font-family:inherit;" />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:13px;color:#666;display:block;margin-bottom:4px;">Reason</label>
+          <select onchange="delays[${i}].reason=this.value; toggleOther(this,'other-${d.id}');"
+            style="width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:14px;font-family:inherit;background:#fff;">
+            <option value="">Select reason…</option>
+            ${reasonOpts}
+          </select>
+          <input type="text" id="other-${d.id}" placeholder="Specify reason"
+            value="${d.reasonOther||''}"
+            oninput="delays[${i}].reasonOther=this.value;"
+            style="display:${d.reason==='Other'?'block':'none'};margin-top:6px;width:100%;padding:8px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:14px;font-family:inherit;" />
+        </div>
+      `;
+      c.appendChild(wrap);
+    });
+  }
+
+  function toggleOther(sel, otherId) {
+    const other = document.getElementById(otherId);
+    if (other) other.style.display = sel.value === 'Other' ? 'block' : 'none';
+  }
+
+  function calcDurations() {
+    const start = timeToMins(document.getElementById('op-start-time').value);
+    const finish = timeToMins(document.getElementById('op-finish-time').value);
+    const summary = document.getElementById('duration-summary');
+    if (start === null || finish === null) { summary.style.display = 'none'; return; }
+
+    let totalMins = finish - start;
+    if (totalMins < 0) totalMins += 24 * 60;
+
+    let delayMins = 0;
+    delays.forEach(d => {
+      const ds = timeToMins(d.start), df = timeToMins(d.finish);
+      if (ds !== null && df !== null) {
+        let dm = df - ds;
+        if (dm < 0) dm += 24 * 60;
+        delayMins += dm;
+      }
+    });
+
+    const workingMins = Math.max(0, totalMins - delayMins);
+    document.getElementById('dur-total').textContent = minsToHHMM(totalMins);
+    document.getElementById('dur-delay').textContent = delayMins > 0 ? minsToHHMM(delayMins) : '—';
+    document.getElementById('dur-working').textContent = minsToHHMM(workingMins);
+    summary.style.display = 'block';
+  }
+
+  /* ── CHIPS ──────────────────────────────────────────────── */
+  function initChips() {
+    document.querySelectorAll('.chip').forEach(chip => {
+      const inp = chip.querySelector('input');
+      inp.addEventListener('change', function () {
+        if (this.type === 'radio') {
+          document.querySelectorAll(`input[name="${this.name}"]`).forEach(r =>
+            r.closest('.chip').classList.remove('active'));
+          chip.classList.toggle('active', this.checked);
+          if (this.name === 'excavator') {
+            const anyOtherExc = document.querySelector('input[name="excavator"][value="Other"]').checked;
+            document.getElementById('exc-other-input').style.display = anyOtherExc ? 'block' : 'none';
+            if (!anyOtherExc) document.getElementById('exc-other-input').value = '';
+          }
+          if (this.name === 'screener') {
+            const isNone = this.value === 'None';
+            const field = document.getElementById('screen-sizes-field');
+            field.style.opacity = isNone ? '0.4' : '1';
+            field.style.pointerEvents = isNone ? 'none' : '';
+            document.getElementById('screen-req').style.display = isNone ? 'none' : 'inline';
+            if (isNone) {
+              document.querySelectorAll('input[name="screen"]').forEach(s => {
+                s.checked = false;
+                s.closest('.chip').classList.remove('active');
+              });
+              document.getElementById('err-screens').style.display = 'none';
+            }
+          }
+        } else {
+          chip.classList.toggle('active', this.checked);
+        }
+      });
+    });
+  }
+
+  /* ── VALIDATION ─────────────────────────────────────────── */
+  function validate() {
+    let ok = true;
+    const req = [
+      ['op-date','wrap-date'],
+      ['op-start-time','wrap-start-time'],
+      ['op-finish-time','wrap-finish-time'],
+      ['op-operator','wrap-operator']
+    ];
+    req.forEach(([id, wrap]) => {
+      const el = document.getElementById(id);
+      const w = document.getElementById(wrap);
+      if (!el.value.trim()) { w.classList.add('has-error'); ok = false; }
+      else w.classList.remove('has-error');
+    });
+    const excPicked = document.querySelectorAll('input[name="excavator"]:checked').length > 0;
+    document.getElementById('err-excavator').style.display = excPicked ? 'none' : 'block';
+    if (!excPicked) ok = false;
+    const screenerPicked = document.querySelector('input[name="screener"]:checked');
+    document.getElementById('err-screener').style.display = screenerPicked ? 'none' : 'block';
+    if (!screenerPicked) ok = false;
+    const screenerIsNone = screenerPicked && screenerPicked.value === 'None';
+    if (!screenerIsNone) {
+      const scrPicked = document.querySelectorAll('input[name="screen"]:checked').length;
+      document.getElementById('err-screens').style.display = scrPicked ? 'none' : 'block';
+      if (!scrPicked) ok = false;
+    } else {
+      document.getElementById('err-screens').style.display = 'none';
+    }
+    return ok;
+  }
+
+  /* ── BUILD ROW ──────────────────────────────────────────── */
+  function buildRow() {
+    const excChecked = [...document.querySelectorAll('input[name="excavator"]:checked')];
+    const excOther = document.getElementById('exc-other-input').value.trim();
+    const excVal = excChecked.map(e => e.value === 'Other' ? (excOther || 'Other') : e.value).join(', ');
+
+    const screenerEl = document.querySelector('input[name="screener"]:checked');
+    const screenerVal = screenerEl ? screenerEl.value : '';
+
+    const screens = [...document.querySelectorAll('input[name="screen"]:checked')]
+      .map(s => s.value).join(', ');
+
+    const crusherEl = document.querySelector('input[name="crusher"]:checked');
+    const crusherVal = crusherEl ? crusherEl.value : '';
+
+    // Pad aggregate materials to max 10 slots (material + tonnes each)
+    const MAX_AGG = 10;
+    const MAX_BATCH = 10;
+    let aggTotal = 0, batchTotal = 0;
+
+    const aggCols = [];
+    for (let i = 0; i < MAX_AGG; i++) {
+      const m = aggMaterials[i];
+      if (m) {
+        const el = document.getElementById('t-' + m.id);
+        const t = el ? (parseFloat(el.value) || 0) : 0;
+        aggTotal += t;
+        aggCols.push(m.name || '');
+        aggCols.push(t.toFixed(2));
+      } else {
+        aggCols.push('');
+        aggCols.push('');
+      }
+    }
+
+    const batchCols = [];
+    for (let i = 0; i < MAX_BATCH; i++) {
+      const m = batchMaterials[i];
+      if (m) {
+        const el = document.getElementById('t-' + m.id);
+        const t = el ? (parseFloat(el.value) || 0) : 0;
+        batchTotal += t;
+        batchCols.push(m.name || '');
+        batchCols.push(m.jobNo || '');
+        batchCols.push(t.toFixed(2));
+      } else {
+        batchCols.push('');
+        batchCols.push('');
+        batchCols.push('');
+      }
+    }
+
+    const rejTotal = parseFloat(document.getElementById('rejected-tonnage').value) || 0;
+
+    const startTime = document.getElementById('op-start-time').value;
+    const finishTime = document.getElementById('op-finish-time').value;
+    const fmtMins = m => { if(m<0)m=0; const h=Math.floor(m/60),mm=m%60; return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); };
+
+    // Calculate durations
+    const sMins = timeToMins(startTime), fMins = timeToMins(finishTime);
+    let totalMins = (fMins !== null && sMins !== null) ? fMins - sMins : 0;
+    if (totalMins < 0) totalMins += 1440;
+
+    let totalDelayMins = 0;
+    const delayParts = [];
+    delays.forEach(d => {
+      const ds = timeToMins(d.start), df = timeToMins(d.finish);
+      if (ds !== null && df !== null) {
+        let dm = df - ds; if (dm < 0) dm += 1440;
+        totalDelayMins += dm;
+        const reason = d.reason === 'Other' ? (d.reasonOther || 'Other') : (d.reason || '');
+        delayParts.push(`${d.start}-${d.finish}${reason ? ' ('+reason+')' : ''}`);
+      }
+    });
+    const workingMins = Math.max(0, totalMins - totalDelayMins);
+
+    // Pad delays to max 3 slots for sheet columns
+    const MAX_DELAYS = 3;
+    const delayCols = [];
+    for (let i = 0; i < MAX_DELAYS; i++) {
+      const d = delays[i];
+      if (d) {
+        const ds = timeToMins(d.start), df = timeToMins(d.finish);
+        let dm = 0;
+        if (ds !== null && df !== null) { dm = df - ds; if (dm < 0) dm += 1440; }
+        const reason = d.reason === 'Other' ? (d.reasonOther || 'Other') : (d.reason || '');
+        delayCols.push(d.start || '', d.finish || '', dm > 0 ? fmtMins(dm) : '', reason);
+      } else {
+        delayCols.push('', '', '', '');
+      }
+    }
+
+    return [
+      document.getElementById('op-date').value,
+      startTime,
+      finishTime,
+      fmtMins(totalMins),
+      ...delayCols,
+      totalDelayMins > 0 ? fmtMins(totalDelayMins) : '',
+      fmtMins(workingMins),
+      document.getElementById('op-operator').value.trim(),
+      excVal,
+      screenerVal,
+      screens,
+      crusherVal,
+      ...aggCols,
+      aggTotal.toFixed(2),
+      ...batchCols,
+      batchTotal.toFixed(2),
+      rejTotal.toFixed(2),
+      document.getElementById('op-notes').value.trim()
+    ];
+  }
+
+  /* ── SUBMIT ─────────────────────────────────────────────── */
+  async function submitForm() {
+    if (!validate()) return;
+
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('statusMsg');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+    status.className = 'status';
+
+    const row = buildRow();
+
+    try {
+      if (APPS_SCRIPT_URL) {
+        await submitViaAppsScript(row);
+      } else if (OAUTH_TOKEN) {
+        await submitViaAPI(row);
+      } else {
+        // Fallback: download as CSV row
+        downloadCSVRow(row);
+        showSuccess();
+        return;
+      }
+      showSuccess();
+    } catch (err) {
+      status.textContent = '⚠️ Submission failed: ' + err.message + '. Try the download fallback below.';
+      status.className = 'status error-status';
+      btn.disabled = false;
+      btn.textContent = 'Submit record';
+      // Offer CSV download as fallback
+      downloadCSVRow(row);
+    }
+  }
+
+  async function submitViaAppsScript(row) {
+    const params = new URLSearchParams({ data: JSON.stringify(row) });
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params
+    });
+    const json = await res.json();
+    if (json.status !== 'ok') throw new Error(json.message || 'Apps Script error');
+  }
+
+  async function submitViaAPI(row) {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}!A1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + OAUTH_TOKEN,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ values: [row] })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || 'Sheets API error');
+    }
+  }
+
+  function downloadCSVRow(row) {
+    const header = 'Date,Start Time,Finish Time,Total Time,Delay 1 Start,Delay 1 Finish,Delay 1 Duration,Delay 1 Reason,Delay 2 Start,Delay 2 Finish,Delay 2 Duration,Delay 2 Reason,Delay 3 Start,Delay 3 Finish,Delay 3 Duration,Delay 3 Reason,Total Delay,Working Time,Operator / Driver,Excavator,Screener,Screen Sizes Used,Crusher,Agg Material 1,Agg Tonnage 1 (t),Agg Material 2,Agg Tonnage 2 (t),Agg Material 3,Agg Tonnage 3 (t),Agg Material 4,Agg Tonnage 4 (t),Agg Material 5,Agg Tonnage 5 (t),Agg Material 6,Agg Tonnage 6 (t),Agg Material 7,Agg Tonnage 7 (t),Agg Material 8,Agg Tonnage 8 (t),Agg Material 9,Agg Tonnage 9 (t),Agg Material 10,Agg Tonnage 10 (t),Aggregate Total (t),Batch Material 1,Batch Job No 1,Batch Tonnage 1 (t),Batch Material 2,Batch Job No 2,Batch Tonnage 2 (t),Batch Material 3,Batch Job No 3,Batch Tonnage 3 (t),Batch Material 4,Batch Job No 4,Batch Tonnage 4 (t),Batch Material 5,Batch Job No 5,Batch Tonnage 5 (t),Batch Material 6,Batch Job No 6,Batch Tonnage 6 (t),Batch Material 7,Batch Job No 7,Batch Tonnage 7 (t),Batch Material 8,Batch Job No 8,Batch Tonnage 8 (t),Batch Material 9,Batch Job No 9,Batch Tonnage 9 (t),Batch Material 10,Batch Job No 10,Batch Tonnage 10 (t),Batching Total (t),Approx Rejected Tonnage (t),Notes';
+    const csvRow = row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+    const blob = new Blob([header + '\n' + csvRow], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tonnage-record-${row[0]}.csv`;
+    a.click();
+  }
+
+  function showSuccess() {
+    document.getElementById('formBody').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+  }
+
+  /* ── RESET ──────────────────────────────────────────────── */
+  function resetForm() {
+    document.getElementById('formBody').style.display = 'block';
+    document.getElementById('successScreen').style.display = 'none';
+    ['op-date','op-start-time','op-finish-time','op-operator','op-notes','exc-other-input']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('exc-other-input').style.display = 'none';
+    delays = [];
+    renderDelays();
+    document.querySelectorAll('input[name="excavator"], input[name="screener"], input[name="screen"], input[name="crusher"]').forEach(i => {
+      i.checked = false;
+      i.closest('.chip').classList.remove('active');
+    });
+    document.querySelectorAll('.has-error').forEach(e => e.classList.remove('has-error'));
+    ['err-excavator','err-screener','err-screens'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('statusMsg').className = 'status';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'Submit record';
+    aggMaterials = [];
+    batchMaterials = [];
+    renderMaterialList('material-fields', aggMaterials, AGG_MATERIALS, 'aggregate');
+    renderMaterialList('batching-fields', batchMaterials, BATCH_MATERIALS, 'batching');
+    document.getElementById('rejected-tonnage').value = '';
+    document.getElementById('rejected-total-display').textContent = '0.00 t';
+    calcTotal();
+    setDefaults();
+    addDefaultMaterials();
+  }
+
+  function setDefaults() {
+    const now = new Date();
+    document.getElementById('op-date').value = now.toISOString().split('T')[0];
+    const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('op-start-time').value = hhmm;
+    document.getElementById('duration-summary').style.display = 'none';
+  }
+
+  function addDefaultMaterials() {
+    ['6F5', 'Type 1', 'Type 3'].forEach(n => addMaterial('aggregate', n));
+  }
+
+  /* ── INIT ───────────────────────────────────────────────── */
+  setDefaults();
+  initChips();
+  addDefaultMaterials();
+</script>
+
+<!--
+════════════════════════════════════════════════════════════════
+  HOW TO CONNECT THIS FORM TO YOUR GOOGLE SHEET
+════════════════════════════════════════════════════════════════
+
+YOUR GOOGLE SHEET:
+  https://docs.google.com/spreadsheets/d/150PFtNeQMDhGh_I69HbkXXjKHZ3Uw2qfZbE-a2o-ghA/edit
+
+RECOMMENDED: Google Apps Script (free, no token expiry)
+────────────────────────────────────────────────────────────────
+1. Open your Google Sheet → Extensions → Apps Script
+2. Paste this code and click Save:
+
+   function doPost(e) {
+     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+     const data = JSON.parse(e.parameter.data);
+     sheet.appendRow(data);
+     return ContentService
+       .createTextOutput(JSON.stringify({ status: 'ok' }))
+       .setMimeType(ContentService.MimeType.JSON);
+   }
+
+3. Click Deploy → New deployment → Web app
+   - Execute as: Me
+   - Who has access: Anyone
+4. Copy the web app URL
+5. Paste it into this file where it says:
+   const APPS_SCRIPT_URL = ''; ← paste URL between the quotes
+
+ALTERNATIVE: Google Sheets API with OAuth token
+────────────────────────────────────────────────────────────────
+1. Get a token from https://developers.google.com/oauthplayground
+   - Scope: https://www.googleapis.com/auth/spreadsheets
+2. Paste it into this file:
+   const OAUTH_TOKEN = ''; ← paste token between the quotes
+   (Note: tokens expire after 1 hour — Apps Script is more practical)
+
+FALLBACK (no setup needed):
+────────────────────────────────────────────────────────────────
+If neither is configured, submissions automatically download as a
+CSV file which you can drag into your Google Sheet.
+
+════════════════════════════════════════════════════════════════
+-->
+
+</body>
+</html>
